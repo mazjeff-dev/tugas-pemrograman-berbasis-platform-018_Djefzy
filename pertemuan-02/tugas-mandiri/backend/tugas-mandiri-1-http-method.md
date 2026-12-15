@@ -1,61 +1,95 @@
 ﻿# Tugas Mandiri 1 — HTTP Method
 
 ## 1. Tujuan
-Memahami dan menguji penggunaan metode HTTP pada API, meliputi GET, POST, PUT, PATCH, dan DELETE.
+Memahami penggunaan metode HTTP GET, POST, PUT, PATCH, dan DELETE serta cara API menerima permintaan dan mengembalikan respons.
 
 ## 2. Lingkungan Pengujian
+- API praktikum: `http://127.0.0.1:4000`
 - Aplikasi pengujian: Postman
-- Server lokal: http://127.0.0.1:4000
-- API yang digunakan: API praktikum
+- Verifikasi tambahan: PowerShell
+- Format data: JSON
 
 ## 3. Hasil Pengujian
 
 ### A. GET
-- Endpoint: `/get`
-- Parameter: `nama=Umar&kelas=TI`
-- Hasil: Berhasil mendapatkan respons HTTP 200 OK.
-- Data yang diterima berisi parameter nama dan kelas.
+- Metode: GET
+- URL lengkap: `http://127.0.0.1:4000/get?nama=Umar&kelas=TI`
+- Tujuan: Mengambil data berdasarkan parameter URL.
+- Data yang dikirim: `nama=Umar` dan `kelas=TI`.
+- Status code: `200 OK`.
+- Isi respons: `method` bernilai GET, `args` berisi nama Umar dan kelas TI, `json` bernilai null, dan `url` menunjukkan alamat permintaan.
+- Penjelasan: API menerima parameter melalui URL dan mengembalikannya pada bagian `args`.
 
 ### B. POST
-- Endpoint: `/post`
-- Body JSON:
-  `{"nama":"Umar","kelas":"TI"}`
-- Hasil: Berhasil mengirim data ke API.
+- Metode: POST
+- URL lengkap: `http://127.0.0.1:4000/post`
+- Tujuan: Mengirim data melalui body permintaan.
+- Data JSON: `{"nama":"Umar","kelas":"TI"}`
+- Status code: `200 OK`.
+- Isi respons: `method` bernilai POST dan bagian `json` berisi nama Umar serta kelas TI.
+- Penjelasan: API menerima data JSON melalui body permintaan.
 
 ### C. PUT
-- Endpoint: `/put`
-- Body JSON:
-  `{"nama":"Umar","kelas":"TI","semester":3}`
-- Hasil: Berhasil mengirim data untuk pengujian pembaruan menyeluruh.
+- Metode: PUT
+- URL lengkap: `http://127.0.0.1:4000/put`
+- Tujuan: Menguji pengiriman data untuk pembaruan menyeluruh.
+- Data JSON: `{"nama":"Umar","kelas":"TI","semester":3}`
+- Status code: `200 OK`.
+- Isi respons: `method` bernilai PUT dan bagian `json` berisi nama, kelas, serta semester.
+- Penjelasan: API menerima seluruh data JSON yang dikirim.
 
 ### D. PATCH
-- Endpoint: `/patch`
-- Body JSON:
-  `{"kelas":"TI"}`
-- Hasil: Berhasil mengirim data untuk pengujian pembaruan sebagian.
+- Metode: PATCH
+- URL lengkap: `http://127.0.0.1:4000/patch`
+- Tujuan: Menguji pengiriman data untuk pembaruan sebagian.
+- Data JSON: `{"kelas":"TI"}`
+- Status code: `200 OK`.
+- Isi respons: `method` bernilai PATCH dan bagian `json` berisi kelas TI.
+- Penjelasan: API menerima data JSON yang hanya berisi satu field.
 
 ### E. DELETE
-- Endpoint: `/delete`
-- Hasil: Berhasil mengirim permintaan DELETE.
+- Metode: DELETE
+- URL lengkap: `http://127.0.0.1:4000/delete`
+- Tujuan: Menguji pengiriman permintaan DELETE.
+- Data JSON: `{}`
+- Status code: `200 OK`.
+- Isi respons: `method` bernilai DELETE dan bagian `json` berupa objek kosong.
+- Penjelasan: API menerima permintaan DELETE.
 
-### F. Status Code
+**Catatan:** Endpoint `/post`, `/put`, `/patch`, dan `/delete` merupakan endpoint echo untuk latihan. Endpoint tersebut hanya mengembalikan data permintaan dan tidak melakukan perubahan atau penghapusan data permanen.
+
+## 4. Ringkasan Hasil Pengujian
+
+| Metode | Endpoint | Status Code |
+|---|---|---|
+| GET | `/get?nama=Umar&kelas=TI` | 200 |
+| POST | `/post` | 200 |
+| PUT | `/put` | 200 |
+| PATCH | `/patch` | 200 |
+| DELETE | `/delete` | 200 |
+
+## 5. Pengujian Status Code, Headers, dan Query Parameter
+
+### A. Status Code
 Pengujian dilakukan menggunakan endpoint:
 - `/status/200` — OK.
 - `/status/201` — Created.
 - `/status/400` — Bad Request.
 
-### G. Headers
+### B. Headers
 - Endpoint: `/headers`
-- Hasil: Berhasil memperoleh informasi header permintaan HTTP.
+- Hasil: API mengembalikan informasi header permintaan HTTP.
+- Penjelasan: Header memberikan informasi tambahan mengenai permintaan, seperti jenis konten dan identitas klien.
 
-### H. Query Parameter
-- Endpoint: `/get?nama=Umar&kelas=TI`
-- Hasil: API menerima dan menampilkan parameter `nama` dan `kelas`.
+### C. Query Parameter
+- URL: `http://127.0.0.1:4000/get?nama=Umar&kelas=TI`
+- Hasil: API menerima parameter `nama` dan `kelas`.
+- Penjelasan: Query parameter digunakan untuk mengirim informasi melalui bagian URL.
 
-## 4. Perbandingan curl -i dan curl -s
+## 6. Perbandingan curl -i dan curl -s
 - `curl -i` menampilkan header HTTP beserta isi respons, termasuk status HTTP dan Content-Type.
 - `curl -s` menampilkan isi respons tanpa informasi progres transfer.
-- Keduanya dapat digunakan untuk mengakses API, tetapi `curl -i` lebih sesuai untuk memeriksa informasi HTTP secara lengkap.
+- `curl -i` berguna untuk memeriksa informasi respons HTTP secara lengkap, sedangkan `curl -s` berguna ketika hanya membutuhkan isi respons.
 
-## 5. Kesimpulan
-Pengujian menunjukkan bahwa API dapat menerima berbagai metode HTTP dan mengembalikan respons sesuai endpoint yang diuji. Pengujian ini membantu memahami fungsi metode HTTP, status code, headers, serta query parameter.
+## 7. Kesimpulan
+Berdasarkan pengujian, API praktikum berhasil menerima permintaan menggunakan metode GET, POST, PUT, PATCH, dan DELETE dengan status HTTP 200 OK. GET menggunakan parameter URL, sedangkan metode lainnya diuji menggunakan body JSON. Pengujian ini membantu memahami fungsi metode HTTP, status code, headers, dan query parameter.
