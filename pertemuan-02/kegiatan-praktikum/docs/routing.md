@@ -1,5 +1,4 @@
-﻿
-# Dokumentasi Express Routing — Pertemuan 2
+﻿# Dokumentasi Express Routing — Pertemuan 2
 
 ## 1. Identitas
 
@@ -20,12 +19,12 @@ Praktikum ini bertujuan memahami penggunaan Express Routing pada aplikasi backen
 Materi yang dipelajari meliputi:
 - Pembuatan server Express.
 - Penggunaan router.
-- Pengelompokan endpoint berdasarkan fungsi.
+- Pengelompokan endpoint.
 - Penggunaan parameter URL (`req.params`).
 - Penggunaan query string (`req.query`).
 - Penggunaan request body (`req.body`).
 - Penerapan nested route menggunakan `mergeParams`.
-- Penanganan endpoint yang tidak ditemukan.
+- Penanganan kesalahan dan endpoint yang tidak ditemukan.
 
 ## 3. Alur Praktikum
 
@@ -34,6 +33,8 @@ Materi yang dipelajari meliputi:
 **Gambar 1.** Alur init → install → server → mock → router → nested → uji.
 
 ## 4. Struktur Folder Backend
+
+Struktur backend yang digunakan:
 
 ```text
 backend/
@@ -52,9 +53,9 @@ backend/
 
 ## 5. Konsep Routing
 
-Routing digunakan untuk menentukan respons server berdasarkan alamat URL dan metode HTTP yang diminta oleh pengguna.
+Routing digunakan untuk menentukan respons server berdasarkan alamat URL dan metode HTTP yang diminta pengguna.
 
-Pada praktikum ini, router utama dipasang pada prefix `/api/v1`, kemudian router jadwal dan peserta dikelompokkan sesuai kebutuhan.
+Pada praktikum ini, router utama dipasang pada prefix `/api/v1`. Router jadwal kemudian dipasang pada `/jadwal`, sedangkan router peserta dipasang sebagai nested route di dalam router jadwal.
 
 ![Nested Route](https://pemrograman-platform.vercel.app/images/p2/p2-nested-route.svg)
 
@@ -64,10 +65,17 @@ Pada praktikum ini, router utama dipasang pada prefix `/api/v1`, kemudian router
 
 Nested route digunakan untuk mengakses data peserta berdasarkan jadwal tertentu.
 
-Router peserta menggunakan:
+Pada `src/routes/jadwal.js`, router peserta dipasang menggunakan:
 
 ```javascript
-express.Router({ mergeParams: true })
+const pesertaRouter = require('./peserta');
+router.use('/:jadwalId/peserta', pesertaRouter);
+```
+
+Pada `src/routes/peserta.js`, digunakan:
+
+```javascript
+const router = express.Router({ mergeParams: true });
 ```
 
 Penggunaan `mergeParams: true` memungkinkan router peserta menerima parameter `jadwalId` dari router induknya.
@@ -78,18 +86,18 @@ Base URL:
 
 `http://localhost:3000/api/v1`
 
-| Metode | Endpoint | Fungsi |
-|---|---|---|
-| GET | `/api/v1` | Menampilkan pesan selamat datang |
-| GET | `/api/v1/jadwal` | Menampilkan daftar jadwal |
-| GET | `/api/v1/jadwal/jumlah-jadwal` | Menghitung jumlah jadwal |
-| GET | `/api/v1/jadwal/:id` | Mengambil jadwal berdasarkan ID |
-| POST | `/api/v1/jadwal` | Menambahkan jadwal |
-| PUT | `/api/v1/jadwal/:id` | Mengubah jadwal |
-| DELETE | `/api/v1/jadwal/:id` | Menghapus jadwal |
-| GET | `/api/v1/jadwal/:jadwalId/peserta` | Menampilkan peserta berdasarkan jadwal |
-| POST | `/api/v1/jadwal/:jadwalId/peserta` | Menambahkan peserta ke jadwal |
-| GET | `/api/v1/jadwal/:jadwalId/peserta/:pesertaId` | Mengambil peserta berdasarkan ID dan jadwal |
+| Metode | Endpoint | Input | Hasil yang diharapkan |
+|---|---|---|---|
+| GET | `/api/v1` | - | 200 — Welcome to API v1 |
+| GET | `/api/v1/jadwal` | `req.query` | 200 — Daftar jadwal |
+| GET | `/api/v1/jadwal/jumlah-jadwal` | Data jadwal | 200 — Jumlah jadwal |
+| GET | `/api/v1/jadwal/:id` | `req.params.id` | 200 — Detail jadwal; 400 jika ID bukan angka; 404 jika tidak ditemukan |
+| POST | `/api/v1/jadwal` | `req.body` | 201 — Jadwal berhasil ditambahkan; 400 jika `mataKuliah` kosong |
+| PUT | `/api/v1/jadwal/:id` | Parameter dan body | 200 — Jadwal diperbarui; 404 jika tidak ditemukan |
+| DELETE | `/api/v1/jadwal/:id` | `req.params.id` | 200 — Jadwal dihapus; 404 jika tidak ditemukan |
+| GET | `/api/v1/jadwal/:jadwalId/peserta` | `req.params.jadwalId` | 200 — Daftar peserta; 404 jika jadwal tidak ditemukan |
+| POST | `/api/v1/jadwal/:jadwalId/peserta` | Parameter dan body | 201 — Peserta ditambahkan; 400 jika NIM atau nama kosong; 404 jika jadwal tidak ditemukan |
+| GET | `/api/v1/jadwal/:jadwalId/peserta/:pesertaId` | Dua parameter URL | 200 — Detail peserta; 404 jika peserta tidak ditemukan pada jadwal tersebut |
 
 **Catatan:** Endpoint `/jumlah-jadwal` harus didefinisikan sebelum endpoint `/:id` agar tidak dianggap sebagai parameter ID.
 
@@ -99,48 +107,52 @@ Base URL:
 
 **Gambar 3.** Alur komunikasi Frontend → Backend → Database/Microservice/API → JSON.
 
+Pada praktikum ini, data sementara disimpan menggunakan mock data pada `src/data/mock.js`. Backend menerima permintaan, memproses data, kemudian mengirimkan respons dalam format JSON.
+
 ## 8. Pengujian API
 
 Pengujian dilakukan menggunakan server Express pada port 3000.
 
-| No. | Pengujian | Hasil yang Diharapkan | Hasil Saya |
+| No. | Pengujian | Hasil yang diharapkan | Hasil saya |
 |---|---|---|---|
 | 1 | GET `/api/v1` | 200 — Welcome to API v1 | Berhasil, 200 |
-| 2 | GET `/api/v1/jadwal?status=aktif` | 200 — Menampilkan jadwal aktif | Berhasil |
-| 3 | GET `/api/v1/jadwal/abc` | 400 — ID harus berupa angka | Belum dicatat |
-| 4 | GET `/api/v1/jadwal/99` | 404 — Jadwal tidak ditemukan | Belum dicatat |
-| 5 | POST `/api/v1/jadwal` | 201 — Jadwal berhasil ditambahkan | Belum dicatat |
-| 6 | GET `/api/v1/jadwal/1/peserta` | 200 — Menampilkan peserta jadwal 1 | Belum dicatat |
-| 7 | GET `/api/v1/jadwal/1/peserta/103` | 404 — Peserta bukan milik jadwal tersebut | Belum dicatat |
-| 8 | GET `/api/v1/alamat-salah` | 404 — Endpoint tidak ditemukan | Belum dicatat |
+| 2 | GET `/api/v1/jadwal?status=aktif` | 200 — Hanya jadwal aktif | Berhasil |
+| 3 | GET `/api/v1/jadwal/abc` | 400 — ID harus berupa angka | Belum diuji |
+| 4 | GET `/api/v1/jadwal/99` | 404 — Jadwal tidak ditemukan | Belum diuji |
+| 5 | POST `/api/v1/jadwal` | 201 — Jadwal baru berhasil dibuat | Belum diuji |
+| 6 | GET `/api/v1/jadwal/1/peserta` | 200 — Peserta jadwal 1 | Belum diuji |
+| 7 | GET `/api/v1/jadwal/1/peserta/103` | 404 — Peserta tidak ditemukan pada jadwal tersebut | Belum diuji |
+| 8 | GET `/api/v1/alamat-salah` | 404 — Endpoint tidak ditemukan | Belum diuji |
+
+Catatan: Hasil pada kolom "Hasil saya" mencatat pengujian yang telah diketahui. Pengujian yang belum dilakukan tidak dinyatakan berhasil.
 
 ## 9. Contoh Pengujian Menggunakan cURL
 
-Menampilkan pesan selamat datang:
+### Menampilkan pesan selamat datang
 
 ```bash
 curl http://localhost:3000/api/v1
 ```
 
-Menampilkan jadwal aktif:
+### Menampilkan jadwal aktif
 
 ```bash
 curl "http://localhost:3000/api/v1/jadwal?status=aktif"
 ```
 
-Menampilkan jadwal berdasarkan ID:
+### Menampilkan jadwal berdasarkan ID
 
 ```bash
 curl http://localhost:3000/api/v1/jadwal/1
 ```
 
-Menghitung jumlah jadwal:
+### Menghitung jumlah jadwal
 
 ```bash
 curl http://localhost:3000/api/v1/jadwal/jumlah-jadwal
 ```
 
-Menambahkan jadwal:
+### Menambahkan jadwal
 
 ```bash
 curl -X POST http://localhost:3000/api/v1/jadwal \
@@ -148,48 +160,45 @@ curl -X POST http://localhost:3000/api/v1/jadwal \
 -d "{\"mataKuliah\":\"Keamanan Aplikasi\",\"status\":\"aktif\"}"
 ```
 
-Menampilkan peserta berdasarkan jadwal:
+### Menampilkan peserta berdasarkan jadwal
 
 ```bash
 curl http://localhost:3000/api/v1/jadwal/1/peserta
 ```
 
-## 10. Dokumentasi Screenshot
+### Menambahkan peserta ke jadwal
 
-Screenshot pengujian disimpan di folder:
+```bash
+curl -X POST http://localhost:3000/api/v1/jadwal/1/peserta \
+-H "Content-Type: application/json" \
+-d "{\"nim\":\"2026004\",\"nama\":\"Dina\"}"
+```
 
-`docs/screenshots/`
+## 10. Penanganan Kesalahan
 
-Daftar screenshot yang perlu dilampirkan:
+Penanganan kesalahan dilakukan agar API memberikan respons yang sesuai ketika terjadi permintaan tidak valid atau data tidak ditemukan.
 
-| Nama File | Keterangan |
-|---|---|
-| `p2-01-welcome.png` | GET `/api/v1` berhasil |
-| `p2-02-filter.png` | Filter jadwal aktif |
-| `p2-05-post.png` | POST jadwal berhasil |
-| `p2-06-nested.png` | Nested route peserta |
-| `p2-07-negatif.png` | Pengujian respons kesalahan |
-
-## 11. Penanganan Kesalahan
-
-Penanganan kesalahan dilakukan agar API memberikan respons yang sesuai ketika terjadi permintaan yang tidak valid atau ketika data tidak ditemukan.
-
-Beberapa status HTTP yang digunakan:
-
-| Status | Keterangan |
+| Status HTTP | Keterangan |
 |---|---|
 | 200 | Permintaan berhasil |
 | 201 | Data berhasil dibuat |
 | 400 | Permintaan tidak valid |
 | 404 | Data atau endpoint tidak ditemukan |
 
-## 12. Catatan ATLAS
+Contoh penanganan kesalahan:
+- ID jadwal bukan angka menghasilkan status 400.
+- Jadwal yang tidak ditemukan menghasilkan status 404.
+- Data mata kuliah yang kosong menghasilkan status 400.
+- Peserta yang tidak ditemukan pada jadwal tertentu menghasilkan status 404.
+- Endpoint yang tidak tersedia menghasilkan status 404 melalui middleware fallback di `app.js`.
+
+## 11. Catatan ATLAS
 
 Pada praktikum ini, endpoint atau data yang tidak ditemukan menggunakan status HTTP 404.
 
 Hal tersebut mengikuti ketentuan praktikum, meskipun pada materi atau sistem ATLAS lama dapat ditemukan respons kesalahan yang berbeda.
 
-## 13. Kesimpulan
+## 12. Kesimpulan
 
 Berdasarkan praktikum Express Routing, dapat dipahami bahwa penggunaan router membantu mengatur endpoint API agar lebih terstruktur dan mudah dikelola.
 
