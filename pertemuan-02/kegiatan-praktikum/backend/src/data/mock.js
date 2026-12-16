@@ -1,4 +1,6 @@
-﻿const jadwal = [
+const bcrypt = require('bcryptjs');
+
+const jadwal = [
   { id: 1, mataKuliah: 'Pemrograman Berbasis Platform', status: 'aktif' },
   { id: 2, mataKuliah: 'Basis Data', status: 'aktif' },
   { id: 3, mataKuliah: 'Jaringan Komputer', status: 'selesai' },
@@ -10,4 +12,21 @@ const peserta = [
   { id: 103, jadwalId: 2, nim: '2026003', nama: 'Citra' },
 ];
 
-module.exports = { jadwal, peserta };
+const users = [
+  {
+    id: 1,
+    nim: '2026001',
+    nama: 'Admin Lab',
+    role: 'ADMIN',
+    passwordHash: bcrypt.hashSync('admin123', 10),
+  },
+  {
+    id: 2,
+    nim: '2026002',
+    nama: 'Mahasiswa',
+    role: 'MAHASISWA',
+    passwordHash: bcrypt.hashSync('mhs123', 10),
+  },
+];
+
+module.exports = { jadwal, peserta, users };
